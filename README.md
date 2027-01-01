@@ -1,8 +1,12 @@
 # Rails Dynamic Links
 
-This Rails app is an alternative to Firebase Dynamic Links, aiming for 100% compatibility. It provides a self-hosted URL shortener and dynamic link service.
+A self-hosted URL shortener built with Rails, for teams moving off Firebase Dynamic Links.
 
-**Core functionality is provided by the [`dynamic_links`](../dynamic_links) gem, a Rails engine included in this app.**
+> [!IMPORTANT]
+> Firebase Dynamic Links [shuts down on January 11, 2027](https://firebase.google.com/support/dynamic-links-faq).
+> Export your links before then, and see the [migration guide](docs/migrating-from-firebase.md).
+
+**Core functionality is provided by the [`dynamic_links`](engines/dynamic_links) gem, a Rails engine included in this app.**
 
 ### Features (via `dynamic_links` gem)
 
@@ -11,10 +15,9 @@ This Rails app is an alternative to Firebase Dynamic Links, aiming for 100% comp
 - Fallback mode: Optionally redirect to Firebase Dynamic Links if a short link is not found
 - REST API for programmatic access (can be enabled/disabled)
 - Redis support for advanced strategies
-- Import/export for Firebase Dynamic Links data
 - Optional performance monitoring with ElasticAPM (disabled by default)
 
-For users migrating from Firebase, download your short links data from https://takeout.google.com/takeout/custom/firebase_dynamic_links and import it on the `/import` page.
+It redirects short links to their destination. It does not open mobile apps, send users to an app store, or show social previews.
 
 - [Explanation on YouTube](https://youtu.be/cL1ByYwAgQk?si=KXzUN5U5_JNXeQPs)
 - [Diagram on draw.io](https://drive.google.com/file/d/1KwLzK7rENinnj9Zo6ZK9Y3hG3yJRtr61/view?usp=sharing)
@@ -25,7 +28,8 @@ Check out our [Project Board](https://github.com/users/saiqulhaq/projects/3/view
 
 # Documentation
 
-- [ElasticAPM Integration](docs/elastic_apm.md) - Performance monitoring setup and usage
+- [Migrating from Firebase Dynamic Links](docs/migrating-from-firebase.md)
+- [Engine documentation](engines/dynamic_links/README.md) - Configuration, REST API and events
 
 # Getting Started
 
@@ -167,7 +171,7 @@ You can configure the `dynamic_links` engine in an initializer (e.g., `config/in
 
 ```ruby
 DynamicLinks.configure do |config|
-  config.shortening_strategy = :md5  # :md5, :nanoid, :redis_counter, :sha256, etc.
+  config.shortening_strategy = :md5  # :md5, :nano_id, :redis_counter, :sha256, etc.
   config.redis_config = { host: 'localhost', port: 6379 }
   config.redis_pool_size = 10
   config.redis_pool_timeout = 3
@@ -184,14 +188,15 @@ end
 
 - When `enable_fallback_mode` is set to `true`, and a short link is not found locally, the app will automatically redirect to the URL specified by `firebase_host` (with the same path and query parameters).
 - When set to `false`, missing links will return a standard 404 error.
+- This only helps until Firebase shuts down on January 11, 2027. Turn it off after that.
 
 This feature helps provide a seamless migration experience from Firebase Dynamic Links to your own self-hosted solution.
 
-See the [dynamic_links README](../dynamic_links/README.md) for all available options and strategies.
+See the [dynamic_links README](engines/dynamic_links/README.md) for all available options and strategies.
 
 ### Optional dependencies
 
-- For `:nanoid` strategy: add `gem 'nanoid', '~> 2.0'`
+- For `:nano_id` strategy: add `gem 'nanoid', '~> 2.0'`
 - For `:redis_counter` strategy: ensure Redis is running and add `gem 'connection_pool'`
 
 ## Events and Analytics
